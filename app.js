@@ -135,7 +135,7 @@ const MEDALS = [
   { id: 'expert',  icon: '🧠', name: 'Experte',           desc: 'Ein Experten-Rätsel gelöst',               test: (d) => d.byLevel.experte >= 1 },
   { id: 'expert10',icon: '🦉', name: 'Weiser Kopf',       desc: '10 Experten-Rätsel gelöst',                test: (d) => d.byLevel.experte >= 10 },
   { id: 'clean',   icon: '🎯', name: 'Meisterschuss',     desc: 'Schwer oder Experte mit 3 Sternen',        test: (d, g) => g && (g.level === 'schwer' || g.level === 'experte') && g.stars === 3 },
-  { id: 'fast',    icon: '⚡', name: 'Blitzschnell',      desc: 'Leicht unter 5 Min. oder Mittel unter 10 Min.', test: (d, g) => g && ((g.level === 'leicht' && g.seconds < 300) || (g.level === 'mittel' && g.seconds < 600)) },
+  { id: 'fast',    icon: '⚡', name: 'Blitzschnell',      desc: 'Mit Zeitmessung: Leicht unter 5 Min. oder Mittel unter 10 Min.', test: (d, g) => g && d.settings.timer && ((g.level === 'leicht' && g.seconds < 300) || (g.level === 'mittel' && g.seconds < 600)) },
   { id: 'early',   icon: '🐓', name: 'Frühaufsteher',     desc: 'Ein Rätsel vor 7 Uhr morgens gelöst',      test: (d, g) => g && new Date().getHours() < 7 },
   { id: 'owl',     icon: '🌙', name: 'Nachteule',         desc: 'Ein Rätsel nach 22 Uhr gelöst',            test: (d, g) => g && new Date().getHours() >= 22 },
   { id: 'goal',    icon: '🎯', name: 'Tagesziel',         desc: 'An einem Tag 3 Rätsel gelöst',             test: (d) => d.today.count >= 3 },
@@ -153,12 +153,20 @@ const DEFAULT = () => ({
   best: { leicht: null, mittel: null, schwer: null, experte: null },
   daily: {}, streak: { current: 0, best: 0, last: null, jokers: 1 },
   today: { date: dayKey(), count: 0 }, medals: {},
-  settings: { mistakes: true, same: true, timer: true, sound: true, big: false, strict: false },
-  games: { daily: null, free: null },
+  settings: { mistakes: true, same: true, timer: false, sound: true, big: false, strict: false },
+  games: { daily: null, free: null }, rev: 2,
 });
 let D;
 function load() {
-  try { const raw = localStorage.getItem(STORE); if (raw) { const def = DEFAULT(), v = JSON.parse(raw); return { ...def, ...v, settings: { ...def.settings, ...v.settings }, streak: { ...def.streak, ...v.streak } }; } } catch (e) { /* ignore */ }
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) {
+      const def = DEFAULT(), v = JSON.parse(raw);
+      const d = { ...def, ...v, settings: { ...def.settings, ...v.settings }, streak: { ...def.streak, ...v.streak } };
+      if ((v.rev || 1) < 2) { d.settings.timer = false; d.rev = 2; } // Zeitmessung ist seit Version 2 standardmäßig aus
+      return d;
+    }
+  } catch (e) { /* ignore */ }
   return DEFAULT();
 }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(D)); } catch (e) { /* ignore */ } }
@@ -226,12 +234,12 @@ function renderHome() {
   const k = dayKey(), done = D.daily[k], lvl = LEVELS[dailyLevel(k)].name;
   const b = $('#btnDaily');
   b.classList.toggle('done', !!done);
-  if (done) { $('#dailyTitle').textContent = `✅ Tagesrätsel geschafft`; $('#dailySub').textContent = `${starStr(done.stars)} · ${fmtTime(done.seconds)} · morgen gibt's ein neues oder machen Sie unten weiter`; }
+  if (done) { $('#dailyTitle').textContent = `✅ Tagesrätsel geschafft`; $('#dailySub').textContent = `${starStr(done.stars)}${D.settings.timer ? ' · ' + fmtTime(done.seconds) : ''} · morgen gibt's ein neues oder machen Sie unten weiter`; }
   else { const g = D.games.daily; $('#dailyTitle').textContent = g && g.date === k ? '☀️ Tagesrätsel fortsetzen' : '☀️ Tagesrätsel'; $('#dailySub').textContent = `${keyToDate(k).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · ${lvl}`; }
 
   const f = D.games.free;
   $('#btnContinue').classList.toggle('hidden', !f);
-  if (f) $('#btnContinue').textContent = `▶ Weiterspielen (${LEVELS[f.level].name}, ${fmtTime(f.seconds)})`;
+  if (f) $('#btnContinue').textContent = `▶ Weiterspielen (${LEVELS[f.level].name}${D.settings.timer ? ', ' + fmtTime(f.seconds) : ''})`;
 }
 
 // ================= Spiel =================
@@ -383,7 +391,7 @@ function resetPuzzle() {
   renderGame(); save(); flashMsg('Rätsel steht wieder am Anfang');
 }
 function confirmReset() {
-  modal('<div class="win-emoji">⟲</div><h2>Neu anfangen?</h2><p>Alle Ihre Zahlen und Notizen in diesem Rätsel werden entfernt.<br>Zeit und Fehler laufen weiter.</p>',
+  modal('<div class="win-emoji">⟲</div><h2>Neu anfangen?</h2><p>Alle Ihre Zahlen und Notizen in diesem Rätsel werden entfernt.<br>' + (D.settings.timer ? 'Zeit und Fehler laufen weiter.' : 'Die Fehler zählen weiter.') + '</p>',
     [{ t: 'Ja, neu anfangen', primary: true, f: resetPuzzle }, { t: 'Abbrechen' }]);
 }
 
@@ -433,7 +441,7 @@ function checkWin() {
   D.solved++; D.byLevel[g.level]++;
   if (stars === 3) D.perfect++;
   let record = false;
-  if (D.best[g.level] == null || g.seconds < D.best[g.level]) { if (D.best[g.level] != null) record = true; D.best[g.level] = g.seconds; }
+  if (D.settings.timer && (D.best[g.level] == null || g.seconds < D.best[g.level])) { if (D.best[g.level] != null) record = true; D.best[g.level] = g.seconds; }
   D.points += pts;
 
   const newMedals = MEDALS.filter((m) => !D.medals[m.id] && m.test(D, g));
@@ -447,7 +455,7 @@ function checkWin() {
 
   let html = `<div class="win-emoji">${emoji}</div><h2>${title}</h2>
     <div class="stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div>
-    <p>Zeit: <b>${fmtTime(g.seconds)}</b>${record ? ' – <b>neuer Rekord!</b>' : ''}</p><div class="win-lines">`;
+    ${D.settings.timer ? `<p>Zeit: <b>${fmtTime(g.seconds)}</b>${record ? ' – <b>neuer Rekord!</b>' : ''}</p>` : ''}<div class="win-lines">`;
   lines.forEach((l) => (html += `<div>${l}</div>`));
   html += `<div class="plus">+${pts} Punkte</div>`;
   if (rankAfter > rankBefore) html += `<div class="new">${RANKS[rankAfter][2]} Aufgestiegen zum ${RANKS[rankAfter][1]}!</div>`;
@@ -513,8 +521,13 @@ function renderStats() {
   b.appendChild(grid);
 
   const t = el('table', 'stat-table'); const hr = el('tr');
-  ['Stufe', 'Gelöst', 'Bestzeit'].forEach((h) => hr.appendChild(el('th', null, h))); t.appendChild(hr);
-  Object.keys(LEVELS).forEach((l) => { const tr = el('tr'); tr.append(el('td', null, LEVELS[l].name), el('td', null, String(D.byLevel[l])), el('td', null, D.best[l] != null ? fmtTime(D.best[l]) : '–')); t.appendChild(tr); });
+  const timed = D.settings.timer;
+  ['Stufe', 'Gelöst'].concat(timed ? ['Bestzeit'] : []).forEach((h) => hr.appendChild(el('th', null, h))); t.appendChild(hr);
+  Object.keys(LEVELS).forEach((l) => {
+    const tr = el('tr'); tr.append(el('td', null, LEVELS[l].name), el('td', null, String(D.byLevel[l])));
+    if (timed) tr.append(el('td', null, D.best[l] != null ? fmtTime(D.best[l]) : '–'));
+    t.appendChild(tr);
+  });
   b.appendChild(t);
 
   const now = new Date();
