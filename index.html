@@ -124,7 +124,7 @@
   <details class="help-sec" open>
     <summary>🎯 Das Ziel</summary>
     <p>Füllen Sie das Feld so, dass in <b>jeder Zeile</b>, <b>jeder Spalte</b> und <b>jedem der neun 3×3-Blöcke</b> die Zahlen 1 bis 9 genau einmal vorkommen.</p>
-    <p>Die dunklen, fetten Zahlen sind vorgegeben und lassen sich nicht ändern. Jedes Rätsel hat genau eine Lösung – raten muss man nie.</p>
+    <p>Die dunklen, fetten Zahlen sind vorgegeben und lassen sich nicht ändern. Jedes Rätsel hat genau eine Lösung, und die lässt sich durch Nachdenken finden.</p>
   </details>
 
   <details class="help-sec">
@@ -199,7 +199,7 @@
 <!-- ============ STRATEGIEN ============ -->
 <main id="strategies" class="screen">
   <header class="page-head"><button class="btn back" data-back>‹ Hilfe</button><h1>Strategien</h1></header>
-  <p>Sudoku ist reine Logik. Für <b>Leicht</b> und <b>Mittel</b> reichen die ersten drei Techniken. Bei <b>Schwer</b> und <b>Experte</b> helfen die weiteren.</p>
+  <p>Sudoku ist reine Logik. Für <b>Leicht</b> und <b>Mittel</b> reichen die ersten drei Techniken. Bei <b>Schwer</b> und <b>Experte</b> helfen die weiteren – ganz unten folgen die Techniken für Fortgeschrittene.</p>
 
   <section class="strat">
     <h3>1. Die letzte Lücke <span class="lv">Leicht</span></h3>
@@ -260,6 +260,63 @@
       <li>🧘 Festgefahren? Eine kleine Pause wirkt Wunder. Die App merkt sich den Stand.</li>
       <li>🚫 Nicht raten! Wenn eine Zahl nicht sicher ist, lieber eine Notiz machen.</li>
     </ul>
+  </section>
+
+  <h2 class="adv-head">Für Fortgeschrittene</h2>
+  <p>Wenn die ersten sieben Techniken nicht weiterhelfen, kommen diese dran. Tragen Sie dafür zuerst in <b>alle</b> leeren Felder die möglichen Zahlen als Notizen ein. Mit den Techniken 8 bis 13 lassen sich fast alle schweren und etwa drei von vier Experten-Rätseln lösen.</p>
+
+  <section class="strat">
+    <h3>8. Zeile zeigt auf Block <span class="lv">Schwer</span></h3>
+    <p>Die Umkehrung von Technik 6: Kann eine Zahl in einer <b>Zeile</b> nur noch innerhalb <b>eines Blocks</b> stehen, dann gehört sie dorthin. Aus den übrigen Feldern dieses Blocks fällt sie weg. (Genauso mit Spalten.)</p>
+    <div class="mb-slot" data-ex="claiming"></div>
+    <p class="cap">Gezeigt sind nur die Notizen für die 5. In der untersten Zeile passt die 5 nur in die beiden <span class="chip key">grünen</span> Felder. Also können die <span class="chip bad">roten</span> Fünfen darüber gestrichen werden.</p>
+  </section>
+
+  <section class="strat">
+    <h3>9. Versteckte Zwillinge <span class="lv">Schwer</span></h3>
+    <p>Kommen <b>zwei Zahlen</b> in einer Zeile (Spalte, Block) nur noch in <b>denselben zwei Feldern</b> vor, dann gehören diese Felder den beiden Zahlen. Alle anderen Notizen in diesen zwei Feldern fallen weg.</p>
+    <div class="mb-slot" data-ex="hiddenpair"></div>
+    <p class="cap">Die 2 und die 4 kommen nur in den <span class="chip key">grünen</span> Feldern vor. Die 6 im ersten und die 1 im zweiten Feld können Sie deshalb streichen.</p>
+  </section>
+
+  <section class="strat">
+    <h3>10. Drillinge <span class="lv">Schwer</span></h3>
+    <p>Wie Zwillinge, nur zu dritt: Enthalten <b>drei Felder</b> zusammen nur <b>drei verschiedene Zahlen</b>, sind diese Zahlen dort vergeben. Nicht jedes der drei Felder muss alle drei Zahlen enthalten.</p>
+    <div class="mb-slot" data-ex="triple"></div>
+    <p class="cap">Die <span class="chip key">grünen</span> Felder enthalten nur 1, 2 und 3. Diese Zahlen fallen in den anderen Feldern weg – im gelben Feld bleibt nur die <b>4</b>.</p>
+  </section>
+
+  <section class="strat">
+    <h3>11. Das Hochhaus <span class="lv">Experte</span></h3>
+    <p>Ein „schiefes“ Rechteck. In <b>zwei Zeilen</b> passt eine Zahl jeweils nur in zwei Felder. Zwei dieser Felder stehen in <b>derselben Spalte</b>, die beiden anderen nicht. In der gemeinsamen Spalte kann die Zahl nur einmal stehen – also steht sie in <b>mindestens einem</b> der beiden anderen Felder. Wo beide hinwirken, fällt sie weg.</p>
+    <div class="mb-slot" data-ex="skyscraper"></div>
+    <p class="cap">Gezeigt sind nur die Notizen für die 5. In den zwei markierten Zeilen passt sie nur in die <span class="chip key">grünen</span> Felder. Rechts stehen zwei davon untereinander, also ist links mindestens eines eine 5. Das <span class="chip bad">rote</span> Feld liegt im selben Block wie das obere und in derselben Spalte wie das untere: Dort kann keine 5 stehen.</p>
+  </section>
+
+  <section class="strat">
+    <h3>12. Drei Felder, drei Zahlen („XY‑Wing“) <span class="lv">Experte</span></h3>
+    <p>Suchen Sie ein Feld <b>A</b> mit genau zwei Möglichkeiten und zwei Felder <b>B</b> und <b>C</b>, die mit A in einer Zeile, Spalte oder einem Block liegen. B und C teilen sich je eine Zahl mit A und haben dieselbe zweite Zahl. Egal, was in A steht: Eines von B und C bekommt diese zweite Zahl.</p>
+    <div class="mb-slot" data-ex="xywing"></div>
+    <p class="cap">Ist A eine 2, wird B zur 9. Ist A eine 5, wird C zur 9. Eine 9 steht also sicher in B oder C. Das gelbe Feld liegt mit beiden in einer Linie und kann keine 9 sein – es bleibt die <b>1</b>.</p>
+  </section>
+
+  <section class="strat">
+    <h3>13. Die Kette („XY‑Kette“) <span class="lv">Experte</span></h3>
+    <p>Die stärkste Technik für Experten-Rätsel. Hangeln Sie sich von Feld zu Feld, immer nur über Felder mit <b>genau zwei</b> Möglichkeiten. Jedes Feld muss mit dem nächsten in einer Zeile, Spalte oder einem Block liegen und eine Zahl gemeinsam haben. Führt die Kette am Ende zur Anfangszahl zurück, steht diese Zahl sicher am <b>Anfang oder am Ende</b>.</p>
+    <div class="mb-slot" data-ex="xychain"></div>
+    <p class="cap">Ist A <b>keine</b> 7, dann ist A = 4, also B = 2, also C = 8, also D = 7. Die 7 steht damit sicher in A oder D. Das gelbe Feld liegt mit beiden in einer Linie und kann keine 7 sein – es bleibt die <b>3</b>.</p>
+  </section>
+
+  <section class="strat">
+    <h3>14. Wenn nichts mehr geht: Annahme prüfen <span class="lv">Experte</span></h3>
+    <p>Manche Experten-Rätsel sind so hart, dass keine der Techniken reicht. Dann hilft ein Gedankenspiel:</p>
+    <ol>
+      <li>Wählen Sie ein Feld mit nur <b>zwei</b> Möglichkeiten.</li>
+      <li>Nehmen Sie an, die erste Zahl sei richtig, und verfolgen Sie, was daraus folgt.</li>
+      <li>Kommt irgendwo ein <b>Widerspruch</b> heraus – etwa zweimal dieselbe Zahl in einer Zeile –, dann ist die <b>andere</b> Zahl richtig.</li>
+      <li>Kein Widerspruch? Dann wissen Sie noch nichts. Versuchen Sie die zweite Zahl oder ein anderes Feld.</li>
+    </ol>
+    <p class="tip">💡 Machen Sie das im Kopf oder auf Papier. Tragen Sie die angenommenen Zahlen nicht ins Rätsel ein – jede falsche Zahl zählt als Fehler.</p>
   </section>
 </main>
 

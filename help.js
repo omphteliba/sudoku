@@ -1,7 +1,7 @@
 'use strict';
 /* Hilfe: füllt Tabellen aus den Spieldaten und zeichnet die Beispiel-Sudokus der Strategien. */
 
-// Zellen: 'Zeile,Spalte' -> { v: Zahl, g: vorgegeben, c: Farbe, n: Notizen, del: gestrichene Notizen }
+// Zellen: 'Zeile,Spalte' -> { v: Zahl, g: vorgegeben, c: Farbe, n: Notizen, del: gestrichene Notizen, s: Buchstabe }
 // Farben: t = gelb (gesuchtes Feld), k = grün (Schlüssel), r = hellblau (Bezug), x = rot (gesperrt)
 const HELP_EX = {
   fullhouse: {
@@ -61,6 +61,57 @@ const HELP_EX = {
       '0,4': { n: [7] }, '3,8': { n: [7] }, '7,0': { n: [7] },
     },
   },
+  // --- Fortgeschrittene: Stellungen aus echten Rätseln der App ---
+  claiming: {
+    rows: 3, bigNotes: true,
+    shade: [['row', 2, 'r']],
+    cells: {
+      '0,0': 8, '0,1': { n: [5], del: [5], c: 'x' }, '0,2': 9, '0,3': { n: [5] }, '0,4': 2, '0,5': 4, '0,6': 6, '0,7': { n: [5] }, '0,8': 3,
+      '1,0': 3, '1,1': { n: [5], del: [5], c: 'x' }, '1,2': 2, '1,3': { n: [5] }, '1,4': 6, '1,5': { n: [5] }, '1,6': { n: [5] }, '1,7': 9,
+      '2,0': { n: [5], c: 'k' }, '2,1': { n: [5], c: 'k' }, '2,2': 6, '2,3': 7, '2,4': 3, '2,5': 9, '2,6': 2, '2,7': 8,
+    },
+  },
+  hiddenpair: {
+    rows: 1,
+    cells: {
+      '0,0': 5, '0,2': 8, '0,4': 3,
+      '0,1': { n: [2, 4, 6], del: [6], c: 'k' }, '0,3': { n: [1, 2, 4], del: [1], c: 'k' },
+      '0,5': { n: [1, 6] }, '0,6': { n: [1, 7, 9] }, '0,7': { n: [1, 6, 7] }, '0,8': { n: [7, 9] },
+    },
+  },
+  triple: {
+    rows: 1,
+    cells: {
+      '0,3': 8, '0,4': 9, '0,8': 6,
+      '0,0': { n: [1, 2, 3], c: 'k' }, '0,1': { n: [1, 2], c: 'k' }, '0,7': { n: [2, 3], c: 'k' },
+      '0,2': { n: [1, 2, 3, 4], del: [1, 2, 3], c: 't' }, '0,5': { n: [3, 4, 5, 7], del: [3] }, '0,6': { n: [2, 4, 5, 7], del: [2] },
+    },
+  },
+  skyscraper: {
+    rows: 9, bigNotes: true,
+    shade: [['row', 1, 'r'], ['row', 3, 'r']],
+    cells: {
+      '0,5': 5, '4,3': 5, '6,8': 5, '7,4': 5,
+      '1,0': { n: [5], c: 'k' }, '1,6': { n: [5], c: 'k' }, '3,1': { n: [5], c: 'k' }, '3,6': { n: [5], c: 'k' },
+      '2,1': { n: [5], del: [5], c: 'x' },
+      '2,7': { n: [5] }, '5,1': { n: [5] }, '5,2': { n: [5] }, '5,7': { n: [5] }, '8,0': { n: [5] }, '8,2': { n: [5] },
+    },
+  },
+  xywing: {
+    rows: 9, bigNotes: true,
+    cells: {
+      '0,1': { n: [2, 5], c: 'k', s: 'A' }, '0,8': { n: [2, 9], c: 'k', s: 'B' }, '6,1': { n: [5, 9], c: 'k', s: 'C' },
+      '6,8': { n: [1, 9], del: [9], c: 't' },
+    },
+  },
+  xychain: {
+    rows: 9, bigNotes: true,
+    cells: {
+      '0,0': { n: [4, 7], c: 'k', s: 'A' }, '0,7': { n: [2, 4], c: 'k', s: 'B' },
+      '4,7': { n: [2, 8], c: 'k', s: 'C' }, '4,5': { n: [7, 8], c: 'k', s: 'D' },
+      '0,5': { n: [3, 7], del: [7], c: 't' },
+    },
+  },
 };
 
 function renderExample(spec) {
@@ -83,7 +134,10 @@ function renderExample(spec) {
       r % 3 === 2 && r < spec.rows - 1 ? 'bB' : '', r === spec.rows - 1 ? 'lr' : ''].filter(Boolean).join(' ');
     const d = el('div', cls);
     if (s.v) d.textContent = s.v;
-    else if (s.n && spec.bigNotes) d.appendChild(el('span', 'pn' + ((s.del || []).length ? ' del' : ''), s.n.join('')));
+    else if (s.n && spec.bigNotes) {
+      if (s.s) d.appendChild(el('span', 'step', s.s));
+      s.n.forEach((k) => d.appendChild(el('span', 'pn' + ((s.del || []).includes(k) ? ' del' : ''), String(k))));
+    }
     else if (s.n) {
       const nt = el('div', 'nt');
       for (let k = 1; k <= 9; k++) nt.appendChild(el('span', (s.del || []).includes(k) ? 'del' : null, s.n.includes(k) ? String(k) : ''));
