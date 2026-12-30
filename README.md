@@ -11,6 +11,7 @@ Werbefreies Sudoku als Web-App (PWA) – läuft im Browser, lässt sich auf Andr
 - **„Keine Fehler erlaubt“** (Einstellung) – ein Fehler beendet das Rätsel, dafür 50 % mehr Punkte
 - **24 Orden**, Monatskalender; Zeitmessung mit Bestzeiten optional (standardmäßig aus)
 - **Hilfe**: Spielanleitung und 14 Lösungsstrategien mit Beispielbildern
+- **Techniken üben**: Trainingsmodus für 9 fortgeschrittene Techniken mit echten Stellungen, Tipps und Erklärung
 - Senioren-freundlich: große Felder und Tasten, Fehler rot, Notizen, Rückgängig, „Extra große Schrift“
 
 ## Lokal starten

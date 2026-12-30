@@ -152,7 +152,7 @@ const DEFAULT = () => ({
   byLevel: { leicht: 0, mittel: 0, schwer: 0, experte: 0 },
   best: { leicht: null, mittel: null, schwer: null, experte: null },
   daily: {}, streak: { current: 0, best: 0, last: null, jokers: 1 },
-  today: { date: dayKey(), count: 0 }, medals: {},
+  today: { date: dayKey(), count: 0 }, medals: {}, training: {},
   settings: { mistakes: true, same: true, timer: false, sound: true, big: false, strict: false },
   games: { daily: null, free: null }, rev: 2,
 });

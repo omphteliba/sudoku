@@ -60,6 +60,7 @@
     <button class="btn nav" id="btnStats">📊<span>Statistik</span></button>
     <button class="btn nav" id="btnSettings">⚙️<span>Einstellungen</span></button>
   </nav>
+  <button class="btn btn-help" id="btnTraining">🎓 Techniken üben</button>
   <button class="btn btn-help" id="btnHelp">❓ Hilfe &amp; Anleitung</button>
 </main>
 
@@ -181,6 +182,12 @@
   </details>
 
   <details class="help-sec">
+    <summary>🎓 Techniken üben</summary>
+    <p>Hier trainieren Sie die Lösungsstrategien 5 bis 13 einzeln oder gemischt. Die App zeigt eine echte Stellung mit allen Notizen. Wählen Sie unten eine Zahl und tippen Sie dann das Feld an, aus dem sie gestrichen werden kann.</p>
+    <p><b>Zweier zeigen</b> umrandet alle Felder mit genau zwei Möglichkeiten. <b>Tipp</b> hilft in drei Schritten bis zur Auflösung. Punkte, Sterne und Serie bleiben vom Üben unberührt.</p>
+  </details>
+
+  <details class="help-sec">
     <summary>🏅 Orden &amp; 📊 Statistik</summary>
     <p>Unter <b>Orden</b> sehen Sie alle <span id="medalTotal"></span> Auszeichnungen – auch die noch fehlenden, damit Sie wissen, was es noch zu holen gibt.</p>
     <p>Die <b>Statistik</b> zeigt gelöste Rätsel, Bestzeiten je Stufe (wenn „Zeit messen“ an ist) und einen Kalender mit Ihren Tagesrätseln.</p>
@@ -199,7 +206,7 @@
 <!-- ============ STRATEGIEN ============ -->
 <main id="strategies" class="screen">
   <header class="page-head"><button class="btn back" data-back>‹ Hilfe</button><h1>Strategien</h1></header>
-  <p>Sudoku ist reine Logik. Für <b>Leicht</b> und <b>Mittel</b> reichen die ersten drei Techniken. Bei <b>Schwer</b> und <b>Experte</b> helfen die weiteren – ganz unten folgen die Techniken für Fortgeschrittene.</p>
+  <p>Sudoku ist reine Logik. Für <b>Leicht</b> und <b>Mittel</b> reichen die ersten drei Techniken. Bei <b>Schwer</b> und <b>Experte</b> helfen die weiteren – ganz unten folgen die Techniken für Fortgeschrittene. Die Techniken 5 bis 13 können Sie auch üben.</p>
 
   <section class="strat">
     <h3>1. Die letzte Lücke <span class="lv">Leicht</span></h3>
@@ -320,6 +327,36 @@
   </section>
 </main>
 
+<!-- ============ TRAINING ============ -->
+<main id="training" class="screen">
+  <header class="page-head"><button class="btn back" data-home>‹ Menü</button><h1>Techniken üben</h1></header>
+  <p>Sie bekommen eine Stellung mit allen Notizen, in der genau diese Technik weiterhilft. Finden Sie eine Notiz, die gestrichen werden kann. Punkte gibt es hier keine, dafür kosten Fehler nichts.</p>
+  <button class="btn help-link" id="btnMixed"><span class="hl-icon">🎲</span><span><b>Gemischt</b><small>Welche Technik hilft? Das finden Sie selbst heraus</small></span></button>
+  <div id="techList"></div>
+</main>
+
+<main id="exercise" class="screen">
+  <header class="game-head">
+    <button class="btn back" data-back>‹ Zurück</button>
+    <div class="game-title" id="trainTitle"></div>
+    <button class="btn back" data-explain aria-label="Technik erklären">❓</button>
+  </header>
+  <p id="trainMsg" class="train-msg" role="status"></p>
+  <div id="trainBoard" class="board" role="grid" aria-label="Übungsfeld"></div>
+  <div id="trainWork">
+    <p class="train-how"><b>1.</b> Zahl wählen – sie leuchtet im Feld auf. <b>2.</b> Das Feld antippen, aus dem sie wegfällt.</p>
+    <div class="numpad" id="trainPad"></div>
+    <div class="tools two">
+      <button class="btn tool" id="btnTwos">✌️<span>Zweier zeigen</span></button>
+      <button class="btn tool" id="btnTrainHint">💡<span id="trainHintLabel">Tipp</span></button>
+    </div>
+  </div>
+  <div id="trainDone" class="modal-btns hidden">
+    <button class="btn primary" id="btnTrainNext">Nächste Übung</button>
+    <button class="btn" data-explain>❓ Technik nachlesen</button>
+  </div>
+</main>
+
 <!-- ============ DIALOG ============ -->
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box" id="modalBox"></div>
@@ -328,5 +365,6 @@
 
 <script src="app.js"></script>
 <script src="help.js"></script>
+<script src="training.js"></script>
 </body>
 </html>
